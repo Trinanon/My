@@ -15,6 +15,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->name('login.store');
     Route::view('/forgot-password', 'auth.password-help')->name('password.help');
+    Route::post('/forgot-password', [AuthController::class, 'resetPassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.reset');
+    Route::get('/recovery-code', [AuthController::class, 'showRecoveryCode'])->name('recovery-code.show');
     Route::get('/signup', [AuthController::class, 'signup'])->name('signup');
     Route::post('/signup', [AuthController::class, 'register'])->name('signup.store');
 });
@@ -25,7 +29,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
-    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/riot-accounts', [RiotAccountController::class, 'index'])->name('riot.index');
     Route::post('/riot-accounts', [RiotAccountController::class, 'store'])->name('riot.store');
     Route::post('/riot-accounts/reorder', [RiotAccountController::class, 'reorder'])->name('riot.reorder');
@@ -41,4 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/saved-ids/{savedCredential}', [SavedCredentialController::class, 'update'])->name('saved-ids.update');
     Route::delete('/saved-ids/{savedCredential}', [SavedCredentialController::class, 'destroy'])->name('saved-ids.destroy');
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+    Route::post('/admin/users/{user}/recovery-code', [AdminController::class, 'issueRecoveryCode'])
+        ->middleware('throttle:10,1')
+        ->name('admin.users.recovery-code');
 });

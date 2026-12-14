@@ -4,40 +4,48 @@
     const confirmationInput = dialog?.querySelector('#confirmation_password');
     const revealError = dialog?.querySelector('[data-reveal-error]');
     const confirmButton = dialog?.querySelector('[data-confirm-reveal]');
+    const dialogTitle = dialog?.querySelector('[data-dialog-title]');
+    const revealedView = dialog?.querySelector('[data-revealed-view]');
+    const revealedId = dialog?.querySelector('[data-revealed-id]');
+    const revealedPassword = dialog?.querySelector('[data-revealed-password]');
     const status = document.querySelector('[data-copy-status]');
 
     if (!(dialog instanceof HTMLDialogElement) || !(form instanceof HTMLFormElement)
         || !(confirmationInput instanceof HTMLInputElement) || !(revealError instanceof HTMLElement)
-        || !(confirmButton instanceof HTMLButtonElement) || !(status instanceof HTMLElement)) {
+        || !(confirmButton instanceof HTMLButtonElement) || !(dialogTitle instanceof HTMLElement)
+        || !(revealedView instanceof HTMLElement) || !(revealedId instanceof HTMLInputElement)
+        || !(revealedPassword instanceof HTMLInputElement) || !(status instanceof HTMLElement)) {
         return;
     }
 
     const csrfToken = form.querySelector('input[name="_token"]').value;
     let pendingButton = null;
     let visibleButton = null;
-    let visiblePassword = null;
-    let visibleCopyButton = null;
     let hideTimer = null;
 
     const hidePassword = () => {
         window.clearTimeout(hideTimer);
         hideTimer = null;
 
-        if (visiblePassword) {
-            visiblePassword.textContent = '••••••••';
-            visiblePassword.setAttribute('aria-label', 'Password hidden');
-        }
+        revealedId.value = '';
+        revealedPassword.value = '';
+        revealedView.hidden = true;
+        form.hidden = false;
+        confirmationInput.value = '';
+        revealError.hidden = true;
+        revealError.textContent = '';
+        dialogTitle.textContent = 'Confirm your website password';
+
         if (visibleButton) {
             visibleButton.textContent = 'Show Password';
             visibleButton.setAttribute('aria-pressed', 'false');
         }
-        if (visibleCopyButton) {
-            visibleCopyButton.hidden = true;
+        if (dialog.open) {
+            dialog.close();
         }
 
+        pendingButton = null;
         visibleButton = null;
-        visiblePassword = null;
-        visibleCopyButton = null;
     };
 
     const copyText = async (value, target, successMessage) => {
@@ -68,19 +76,23 @@
             return;
         }
 
-        const copyIdButton = event.target.closest('[data-copy-target]');
+        const copyIdButton = event.target.closest('[data-copy-saved-id]');
         if (copyIdButton instanceof HTMLButtonElement) {
-            const field = document.getElementById(copyIdButton.dataset.copyTarget);
-            if (field instanceof HTMLInputElement) {
-                await copyText(field.value, field, 'Name#Tag copied.');
-            }
+            await copyText(revealedId.value, revealedId, 'ID copied.');
             return;
         }
 
-        const copyPasswordButton = event.target.closest('[data-copy-password-target]');
-        if (copyPasswordButton instanceof HTMLButtonElement) {
-            if (visiblePassword && copyPasswordButton.dataset.copyPasswordTarget === visiblePassword.id) {
-                await copyText(visiblePassword.textContent ?? '', visiblePassword, 'Password copied.');
+        const copySavedPasswordButton = event.target.closest('[data-copy-saved-password]');
+        if (copySavedPasswordButton instanceof HTMLButtonElement) {
+            await copyText(revealedPassword.value, revealedPassword, 'Password copied.');
+            return;
+        }
+
+        const copyRiotIdButton = event.target.closest('[data-copy-target]');
+        if (copyRiotIdButton instanceof HTMLButtonElement) {
+            const field = document.getElementById(copyRiotIdButton.dataset.copyTarget);
+            if (field instanceof HTMLInputElement) {
+                await copyText(field.value, field, 'Name#Tag copied.');
             }
             return;
         }
@@ -166,37 +178,35 @@
             return;
         }
 
-        const passwordElement = document.getElementById(pendingButton.dataset.passwordTarget);
-        const copyButton = document.getElementById(pendingButton.dataset.passwordCopyButton);
-        if (!result || typeof result.password !== 'string' || !(passwordElement instanceof HTMLElement)
-            || !(copyButton instanceof HTMLButtonElement)) {
+        const loginId = pendingButton.dataset.loginId;
+        if (!result || typeof result.password !== 'string' || typeof loginId !== 'string') {
             revealError.textContent = 'Could not reveal password.';
             revealError.hidden = false;
             return;
         }
 
-        passwordElement.textContent = result.password;
-        passwordElement.setAttribute('aria-label', 'Password visible');
-        copyButton.hidden = false;
+        revealedId.value = loginId;
+        revealedPassword.value = result.password;
+        form.hidden = true;
+        revealedView.hidden = false;
+        dialogTitle.textContent = 'Saved credentials';
+        revealedId.focus();
         pendingButton.textContent = 'Hide Password';
         pendingButton.setAttribute('aria-pressed', 'true');
         visibleButton = pendingButton;
-        visiblePassword = passwordElement;
-        visibleCopyButton = copyButton;
         pendingButton = null;
-        dialog.close();
-        status.textContent = 'Password visible for 30 seconds.';
-        hideTimer = window.setTimeout(hidePassword, 30_000);
+        status.textContent = 'ID and password visible for 30 seconds.';
+        hideTimer = window.setTimeout(() => {
+            hidePassword();
+            status.textContent = 'Password hidden.';
+        }, 30_000);
     });
 
-    dialog.querySelector('[data-cancel-reveal]').addEventListener('click', () => {
-        pendingButton = null;
-        confirmationInput.value = '';
-        dialog.close();
-    });
-    dialog.addEventListener('cancel', () => {
-        pendingButton = null;
-        confirmationInput.value = '';
+    dialog.querySelector('[data-cancel-reveal]').addEventListener('click', hidePassword);
+    dialog.querySelector('[data-close-credentials]').addEventListener('click', hidePassword);
+    dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        hidePassword();
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {

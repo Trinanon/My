@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
@@ -18,10 +19,9 @@ class User extends Authenticatable
         'username',
         'password_hash',
         'role',
-        'dark_mode',
     ];
 
-    protected $hidden = ['password_hash', 'remember_token'];
+    protected $hidden = ['password_hash', 'recovery_code_hash', 'remember_token'];
 
     public function getAuthPassword(): string
     {
@@ -48,10 +48,19 @@ class User extends Authenticatable
         return $this->hasMany(SavedCredential::class);
     }
 
-    protected function casts(): array
+    public function issueRecoveryCode(): string
     {
-        return [
-            'dark_mode' => 'boolean',
-        ];
+        $recoveryCode = strtoupper(bin2hex(random_bytes(16)));
+        $this->forceFill([
+            'recovery_code_hash' => Hash::make($recoveryCode),
+        ])->save();
+
+        return $recoveryCode;
+    }
+
+    public function hasValidRecoveryCode(string $recoveryCode): bool
+    {
+        return is_string($this->recovery_code_hash)
+            && Hash::check($recoveryCode, $this->recovery_code_hash);
     }
 }

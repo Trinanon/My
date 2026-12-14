@@ -30,6 +30,6 @@ class ProfileController extends Controller
         }
         $user->save();
 
-        return back()->with('status', 'Profile saved.');
+        return back();
     }
 }

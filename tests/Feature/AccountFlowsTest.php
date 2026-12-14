@@ -4,9 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AccountFlowsTest extends TestCase
@@ -25,9 +25,12 @@ class AccountFlowsTest extends TestCase
 
         $this->get('/forgot-password')
             ->assertOk()
-            ->assertSee('Please contact the site owner to reset your password.')
+            ->assertSee('Recovery code')
+            ->assertSee('name="username"', false)
+            ->assertSee('name="recovery_code"', false)
+            ->assertSee('name="new_password"', false)
             ->assertSee('Back to Log In')
-            ->assertDontSee('name="password"', false);
+            ->assertDontSee('contact the site owner');
 
         $this->withSession(['status' => 'Account created. You can log in now.'])
             ->get('/login')
@@ -52,24 +55,32 @@ class AccountFlowsTest extends TestCase
             ->assertSee('Security');
     }
 
-    public function test_settings_keep_dark_mode_without_email_notifications(): void
+    public function test_profile_save_does_not_show_a_success_popup(): void
+    {
+        $user = User::factory()->create();
+        $newUsername = 'updated-'.$user->id;
+
+        $this->actingAs($user)->from('/profile')->followingRedirects()->put('/profile', [
+            'username' => $newUsername,
+        ])->assertOk()
+            ->assertDontSee('status-popup')
+            ->assertDontSee('Profile saved.');
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'username' => $newUsername]);
+    }
+
+    public function test_settings_no_longer_expose_dark_mode(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)->get('/settings')
             ->assertOk()
-            ->assertSee('switch-track')
-            ->assertDontSee('Email notifications')
-            ->assertDontSee('Save Settings')
-            ->assertSee('settings.js');
+            ->assertSee('Account recovery')
+            ->assertDontSee('Dark mode')
+            ->assertDontSee('switch-track')
+            ->assertDontSee('settings.js');
 
-        $this->actingAs($user)->put('/settings', [
-            'dark_mode' => '1',
-            'email_notifications' => '1',
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'dark_mode' => 1]);
-        $this->assertFalse(Schema::hasColumn('users', 'email_notifications'));
+        $this->actingAs($user)->put('/settings', ['dark_mode' => '1'])->assertStatus(405);
     }
 
     public function test_riot_id_form_accepts_full_id_and_builds_tracker_link(): void
@@ -230,8 +241,7 @@ class AccountFlowsTest extends TestCase
 
         $this->assertDatabaseHas('riot_accounts', ['id' => $account->id, 'rank' => 'Ascendant 1']);
         Http::assertSentCount(1);
-        Http::assertSent(fn ($request): bool =>
-            $request->url() === 'https://api.ugilabs.com/v1/rank/ap/blubrrymochiiii/blu'
+        Http::assertSent(fn ($request): bool => $request->url() === 'https://api.ugilabs.com/v1/rank/ap/blubrrymochiiii/blu'
             && $request->hasHeader('Authorization', 'Bearer UGI-test-key')
         );
 
@@ -309,11 +319,16 @@ class AccountFlowsTest extends TestCase
             'username' => 'PlayerOne',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
-        ])->assertRedirect('/login');
+        ])->assertRedirect('/recovery-code')
+            ->assertSessionHas('recovery_code');
 
         $user = User::where('username', 'playerone')->firstOrFail();
         $this->assertTrue(Hash::check('secret123', $user->password_hash));
         $this->assertNotSame('secret123', $user->password_hash);
+        $recoveryCode = Crypt::decryptString(session('recovery_code'));
+        $this->assertTrue(Hash::check($recoveryCode, $user->recovery_code_hash));
+
+        $this->get('/recovery-code')->assertOk()->assertSee($recoveryCode);
 
         $this->post('/login', ['username' => 'PLAYERONE', 'password' => 'secret123'])
             ->assertRedirect('/dashboard');

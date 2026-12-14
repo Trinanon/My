@@ -31,22 +31,16 @@
     @forelse($credentials as $credential)
         <article class="card account-card" data-sortable-item data-sort-id="{{ $credential->id }}" @if($credentials->count() > 1) draggable="true" @endif>
             <div class="account-details">
+                <h2>{{ $credential->login_id }}</h2>
                 @if($credential->riot_id)
-                    <h2>{{ $credential->riot_id }}</h2>
-                    <p>ID: {{ $credential->login_id }}</p>
-                @else
-                    <h2>{{ $credential->login_id }}</h2>
-                @endif
-                @if($credential->riot_id)
-                    <label for="riot-id-{{ $credential->id }}">Name#Tag</label>
                     <div class="saved-id-copy">
-                        <input id="riot-id-{{ $credential->id }}" type="text" value="{{ $credential->riot_id }}" readonly>
+                        <input id="riot-id-{{ $credential->id }}" type="text" value="{{ $credential->riot_id }}" readonly aria-label="Name#Tag">
                         <button class="button secondary" type="button" data-copy-target="riot-id-{{ $credential->id }}">Copy</button>
                     </div>
                 @endif
                 <p class="saved-id-password">
                     Password:
-                    <span id="saved-password-{{ $credential->id }}" aria-label="Password hidden">••••••••</span>
+                    <span aria-label="Password hidden">••••••••</span>
                 </p>
             </div>
             <div class="actions">
@@ -55,15 +49,8 @@
                     type="button"
                     data-password-toggle
                     data-reveal-url="{{ route('saved-ids.reveal', $credential) }}"
-                    data-password-target="saved-password-{{ $credential->id }}"
-                    data-password-copy-button="saved-password-copy-{{ $credential->id }}"
+                    data-login-id="{{ $credential->login_id }}"
                     aria-pressed="false">Show Password</button>
-                <button
-                    id="saved-password-copy-{{ $credential->id }}"
-                    class="button secondary"
-                    type="button"
-                    data-copy-password-target="saved-password-{{ $credential->id }}"
-                    hidden>Copy Password</button>
                 <a class="button secondary" href="{{ route('saved-ids.edit', $credential) }}">Edit</a>
                 <form method="post" action="{{ route('saved-ids.destroy', $credential) }}">
                     @csrf
@@ -77,9 +64,9 @@
     @endforelse
 </section>
 <dialog class="credential-dialog" data-reveal-dialog aria-labelledby="reveal-dialog-title">
+    <h2 id="reveal-dialog-title" data-dialog-title>Confirm your website password</h2>
     <form data-reveal-form method="dialog">
         @csrf
-        <h2 id="reveal-dialog-title">Confirm your website password</h2>
         <p>Enter the password you use to sign in to this website.</p>
         <label for="confirmation_password">Website password</label>
         <input id="confirmation_password" type="password" autocomplete="current-password" required>
@@ -89,6 +76,20 @@
             <button class="button" type="submit" data-confirm-reveal>Confirm</button>
         </div>
     </form>
+    <section data-revealed-view hidden>
+        <p>These details will be hidden after 30 seconds.</p>
+        <label for="revealed-login-id">ID</label>
+        <div class="saved-id-copy">
+            <input id="revealed-login-id" type="text" data-revealed-id readonly aria-label="ID" autocomplete="off">
+            <button class="button secondary" type="button" data-copy-saved-id aria-label="Copy ID">Copy</button>
+        </div>
+        <label for="revealed-password">Password</label>
+        <div class="saved-id-copy">
+            <input id="revealed-password" type="text" data-revealed-password readonly aria-label="Password" autocomplete="off">
+            <button class="button secondary" type="button" data-copy-saved-password aria-label="Copy Password">Copy</button>
+        </div>
+        <button class="button secondary" type="button" data-close-credentials>Close</button>
+    </section>
 </dialog>
 <p class="visually-hidden" data-copy-status role="status" aria-live="polite"></p>
 <script src="{{ asset('js/saved-ids.js') }}" defer></script>

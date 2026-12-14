@@ -6,7 +6,7 @@
     <title>@yield('title', 'Dashboard')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body @if(auth()->check() && auth()->user()->dark_mode) class="dark-mode" @endif>
+<body>
 @auth
 <aside class="sidebar">
     <a class="sidebar-brand" href="{{ route('dashboard') }}">

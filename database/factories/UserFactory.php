@@ -27,7 +27,6 @@ class UserFactory extends Factory
             'username' => fake()->unique()->userName(),
             'password_hash' => static::$password ??= Hash::make('password'),
             'role' => 'user',
-            'dark_mode' => false,
         ];
     }
 
