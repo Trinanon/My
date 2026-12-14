@@ -1,0 +1,20 @@
+# Welcome Dashboard
+
+This project uses Laravel with SQLite. In PowerShell, from the project folder:
+
+```powershell
+composer install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path database\database.sqlite)) { New-Item -ItemType File database\database.sqlite }
+php artisan key:generate
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Open `http://127.0.0.1:8000`, then sign up and log in. To promote an existing account to Admin:
+
+```powershell
+php artisan make:admin username
+```
+
+The database is `database\database.sqlite`. Passwords are hashed and cannot be viewed, including by Admin. Riot passwords are not collected or stored on the Riot IDs page; saved Riot IDs open their public Tracker profile. The Save IDs page stores passwords encrypted with `APP_KEY`; Name#Tag is optional, entries can be edited, and viewing a password requires your website login password. Revealed passwords are hidden again after 30 seconds and can be copied while visible. Protect `APP_KEY` because losing or rotating it makes saved passwords unreadable. Drag account cards up or down to change their saved order. Current Rating is fetched from [ugiAPI](https://api.ugilabs.com) only when Refresh Rank is clicked; the result stays in SQLite until the next manual refresh. Configure `UGILABS_API_KEY` in `.env` and keep it private.
