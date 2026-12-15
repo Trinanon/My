@@ -21,7 +21,7 @@ The database is `database\database.sqlite`. Passwords are hashed and cannot be v
 
 ## Deploy to Vercel
 
-Vercel uses the Container Runtime for this Laravel app via `Dockerfile.vercel`. The Container Runtime is currently in beta. Connect this repository to Vercel and deploy from the repository root.
+Vercel uses the Container Runtime for this Laravel app via `Dockerfile.vercel`; `vercel.json` forces that framework preset instead of the static Vite preset. The Container Runtime is currently in beta. Connect this repository to Vercel and deploy from the repository root.
 
 Vercel's function filesystem is ephemeral, so production must use a hosted PostgreSQL database; the local SQLite database is not deployed or copied, and the production database starts empty. If migrating saved credential rows, migrate the data separately and keep the original `APP_KEY` so encrypted passwords remain readable. Add a PostgreSQL connection string as `DB_URL` in Vercel's environment variables, and set:
 
