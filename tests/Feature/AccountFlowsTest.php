@@ -367,6 +367,26 @@ class AccountFlowsTest extends TestCase
         $this->get('/admin')->assertForbidden();
     }
 
+    public function test_removing_riot_id_uses_the_dark_status_popup(): void
+    {
+        $user = User::factory()->create();
+        $riotAccount = $user->riotAccounts()->create([
+            'game_name' => 'Player',
+            'tagline' => 'AP1',
+            'region' => 'AP',
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('riot.destroy', $riotAccount))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Riot ID removed.')
+            ->assertSessionHas('status_theme', 'dark');
+
+        $this->get(route('riot.index'))
+            ->assertOk()
+            ->assertSee('status-overlay-dark');
+    }
+
     public function test_admin_can_view_activity_but_never_password_hashes(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

@@ -97,6 +97,18 @@ h1, h2, p { margin-top: 0; }
 .sidebar-user small { color: #bbb; font-size: .74rem; }
 .sidebar-user strong { overflow: hidden; color: #fff; text-overflow: ellipsis; }
 .sidebar-label { margin: 0 0 10px 11px; color: #aaa; font-size: .68rem; font-weight: 700; letter-spacing: .12em; }
+.game-sidebar-label { margin-top: 24px; }
+.sidebar-category { margin: 0 0 8px 11px; color: #eee; cursor: pointer; font-size: .8rem; font-weight: 700; list-style: none; }
+.sidebar-category::-webkit-details-marker { display: none; }
+.sidebar-category::marker { content: ""; }
+.sidebar-category:hover { color: #fff; }
+.sidebar-game-group { interpolate-size: allow-keywords; }
+.sidebar-game-group::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size .5s ease, content-visibility .5s allow-discrete;
+}
+.sidebar-game-group[open]::details-content { block-size: auto; }
 .sidebar-nav { display: grid; gap: 6px; }
 
 .nav-item {
@@ -294,6 +306,13 @@ select[name="region"] { appearance: none; background-image: none; }
     font-size: 1rem;
     text-align: center;
 }
+.status-overlay.status-overlay-dark { background: #3339; }
+.status-overlay.status-overlay-dark .notice {
+    border-color: #555;
+    color: #fff;
+    background: #333;
+    box-shadow: 0 20px 60px #0006;
+}
 .status-overlay.is-hiding { animation: status-fade-out .25s ease-in forwards; }
 @keyframes status-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes status-fade-out { to { opacity: 0; } }
@@ -390,11 +409,22 @@ th { color: #566178; background: #f7f8fb; font-size: .82rem; }
 }
 
 @media (max-width: 820px) {
-    .sidebar { position: static; width: 100%; padding: 18px 22px; }
+    .sidebar { position: relative; width: 100%; padding: 18px 22px; }
     .sidebar-user { display: none; }
     .sidebar-label, .sidebar-footer { display: none; }
     .sidebar-nav { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-top: 16px; }
     .nav-item { justify-content: center; padding: 0 8px; font-size: .84rem; }
+    .sidebar-game-group { position: relative; }
+    .sidebar-game-group::details-content {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: 0;
+        z-index: 3;
+        padding-bottom: 8px;
+        background: #333;
+        box-shadow: 0 12px 24px #0004;
+    }
     .app-main { width: 100%; min-height: auto; margin: 0; padding: 30px 22px; }
     .auth-shell { min-height: 0; grid-template-columns: 1fr; }
     .auth-aside { min-height: 330px; padding: 30px; }
@@ -531,6 +561,10 @@ th { color: #566178; background: #f7f8fb; font-size: .82rem; }
 #new_password_confirmation::-ms-reveal,
 #new_password_confirmation::-ms-clear,
 #new_password_confirmation::-webkit-credentials-auto-fill-button { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-game-group::details-content { transition-duration: .01ms; }
+}
 
 @media (max-width: 900px) {
     .auth-container { width: calc(100% - 40px); }

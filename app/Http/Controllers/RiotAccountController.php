@@ -125,7 +125,7 @@ class RiotAccountController extends Controller
         abort_unless($riotAccount->user_id === $request->user()->id, 404);
         $riotAccount->delete();
 
-        return back()->with('status', 'Riot ID removed.');
+        return back()->with('status', 'Riot ID removed.')->with('status_theme', 'dark');
     }
 
     /**

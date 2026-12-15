@@ -10,7 +10,7 @@
 @auth
 <aside class="sidebar">
     <a class="sidebar-brand" href="{{ route('dashboard') }}">
-        <span class="brand-mark">WD</span>
+        <span class="brand-mark">T</span>
         <span><strong>Welcome</strong><small>Dashboard</small></span>
     </a>
     <div class="sidebar-user">
@@ -18,16 +18,22 @@
         <span><small>Signed in as</small><strong>{{ auth()->user()->username }}</strong></span>
     </div>
     <p class="sidebar-label">WORKSPACE</p>
-    <nav class="sidebar-nav" aria-label="Main navigation">
+    <nav class="sidebar-nav" aria-label="Workspace navigation">
         <a href="{{ route('dashboard') }}" @class(['nav-item', 'active' => request()->routeIs('dashboard')])>Overview</a>
-        <a href="{{ route('riot.index') }}" @class(['nav-item', 'active' => request()->routeIs('riot.*')])>Riot IDs</a>
-        <a href="{{ route('saved-ids.index') }}" @class(['nav-item', 'nav-item-child', 'active' => request()->routeIs('saved-ids.*')])>Save IDs</a>
         <a href="{{ route('profile.edit') }}" @class(['nav-item', 'active' => request()->routeIs('profile.*')])>Profile</a>
         <a href="{{ route('settings.edit') }}" @class(['nav-item', 'active' => request()->routeIs('settings.*')])>Settings</a>
         @if(auth()->user()->role === 'admin')
             <a href="{{ route('admin.index') }}" @class(['nav-item', 'active' => request()->routeIs('admin.*')])>Admin</a>
         @endif
     </nav>
+    <p class="sidebar-label game-sidebar-label">GAME</p>
+    <details class="sidebar-game-group" open>
+        <summary class="sidebar-category">Valorant</summary>
+        <nav class="sidebar-nav" aria-label="Valorant navigation">
+            <a href="{{ route('riot.index') }}" @class(['nav-item', 'nav-item-child', 'active' => request()->routeIs('riot.*')])>Riot IDs</a>
+            <a href="{{ route('saved-ids.index') }}" @class(['nav-item', 'nav-item-child', 'active' => request()->routeIs('saved-ids.*')])>Save IDs</a>
+        </nav>
+    </details>
     <div class="sidebar-footer">
         <span class="sidebar-role">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Member account' }}</span>
         <form method="post" action="{{ route('logout') }}">
@@ -38,7 +44,7 @@
 </aside>
 @endauth
 @if(session('status'))
-    <div class="status-overlay" id="status-popup">
+    <div class="status-overlay{{ session('status_theme') === 'dark' ? ' status-overlay-dark' : '' }}" id="status-popup">
         <p class="notice success" role="status" aria-live="polite">{{ session('status') }}</p>
     </div>
 @endif
@@ -59,5 +65,19 @@
         }, 2500);
     </script>
 @endif
+<script>
+    (() => {
+        const group = document.querySelector('.sidebar-game-group');
+        if (!group) return;
+
+        const key = 'sidebar-valorant-open';
+        const savedState = sessionStorage.getItem(key);
+        if (savedState !== null) group.open = savedState === 'true';
+
+        group.addEventListener('toggle', () => {
+            sessionStorage.setItem(key, String(group.open));
+        });
+    })();
+</script>
 </body>
 </html>
