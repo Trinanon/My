@@ -27,7 +27,7 @@ Vercel's function filesystem is ephemeral, so production must use a hosted Postg
 
 - `APP_KEY` to one persistent key generated with `php artisan key:generate --show`
 - `APP_URL` to the deployed HTTPS URL
-- `DB_URL` to the hosted PostgreSQL connection string
+- `DB_URL` to the hosted PostgreSQL connection string (optional with the Neon integration: Laravel falls back to Neon's `DATABASE_URL`)
 - `UGILABS_API_KEY` if Refresh Rank should be enabled
 
 The container sets production mode, PostgreSQL, database-backed sessions/cache, stderr logging, and compiled Blade views under `/tmp`. Run `php artisan migrate --force` once against the hosted database before using the app. Do not put database credentials or `APP_KEY` in the repository.
