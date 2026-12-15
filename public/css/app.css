@@ -561,6 +561,9 @@ th { color: #566178; background: #f7f8fb; font-size: .82rem; }
 #confirmation_password::-ms-reveal,
 #confirmation_password::-ms-clear,
 #confirmation_password::-webkit-credentials-auto-fill-button,
+#new_password::-ms-reveal,
+#new_password::-ms-clear,
+#new_password::-webkit-credentials-auto-fill-button,
 #new_password_confirmation::-ms-reveal,
 #new_password_confirmation::-ms-clear,
 #new_password_confirmation::-webkit-credentials-auto-fill-button { display: none; }
