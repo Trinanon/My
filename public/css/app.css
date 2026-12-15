@@ -345,7 +345,7 @@ select[name="region"] { appearance: none; background-image: none; }
 .summary-card-heading { display: flex; align-items: center; gap: 10px; }
 .summary-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; font-size: 1rem; font-weight: 800; }
 .icon-blue, .icon-purple, .icon-green { color: #333; background: #eee; }
-.summary-label { color: #888; font-size: .68rem; font-weight: 800; letter-spacing: .1em; }
+.summary-label { color: #888; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .summary-value { display: block; margin: 15px 0 0; color: var(--ink); font-size: 2.5rem; line-height: 1.15; }
 .summary-title { display: block; margin-top: 19px; color: var(--ink); font-size: 1.28rem; }
 .summary-card > p { min-height: 24px; margin: 6px 0 15px; color: var(--muted); font-size: .86rem; }

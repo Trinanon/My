@@ -55,6 +55,17 @@ class AccountFlowsTest extends TestCase
             ->assertSee('Security');
     }
 
+    public function test_login_attempts_are_rate_limited(): void
+    {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->post('/login', ['username' => 'nobody', 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('username');
+        }
+
+        $this->post('/login', ['username' => 'nobody', 'password' => 'wrong-password'])
+            ->assertStatus(429);
+    }
+
     public function test_profile_save_does_not_show_a_success_popup(): void
     {
         $user = User::factory()->create();

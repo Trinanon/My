@@ -24,7 +24,7 @@
         <a class="card-link" href="{{ route('profile.edit') }}">Manage profile <span aria-hidden="true">→</span></a>
     </article>
     <article class="summary-card">
-        <div class="summary-card-heading"><span class="summary-icon icon-green">✓</span><span class="summary-label">SECURITY</span></div>
+        <div class="summary-card-heading"><span class="summary-icon icon-green">✓</span><span class="summary-label">Security</span></div>
         <strong class="summary-title">Protected</strong>
         <p>Your password is stored as a secure hash.</p>
         <a class="card-link" href="{{ route('settings.edit') }}">Account settings <span aria-hidden="true">→</span></a>
