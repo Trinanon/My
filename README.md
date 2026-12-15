@@ -1,6 +1,6 @@
 # Welcome Dashboard
 
-This project uses Laravel with SQLite. In PowerShell, from the project folder:
+Local development uses Laravel with SQLite. In PowerShell, from the project folder:
 
 ```powershell
 composer install
@@ -18,3 +18,16 @@ php artisan make:admin username
 ```
 
 The database is `database\database.sqlite`. Passwords are hashed and cannot be viewed, including by Admin. Riot passwords are not collected or stored on the Riot IDs page; saved Riot IDs open their public Tracker profile. The Save IDs page stores passwords encrypted with `APP_KEY`; Name#Tag is optional, entries can be edited, and viewing a password requires your website login password. Revealed passwords are hidden again after 30 seconds and can be copied while visible. Protect `APP_KEY` because losing or rotating it makes saved passwords unreadable. Drag account cards up or down to change their saved order. Current Rating is fetched from [ugiAPI](https://api.ugilabs.com) only when Refresh Rank is clicked; the result stays in SQLite until the next manual refresh. Configure `UGILABS_API_KEY` in `.env` and keep it private.
+
+## Deploy to Vercel
+
+Vercel uses the Container Runtime for this Laravel app via `Dockerfile.vercel`. The Container Runtime is currently in beta. Connect this repository to Vercel and deploy from the repository root.
+
+Vercel's function filesystem is ephemeral, so production must use a hosted PostgreSQL database; the local SQLite database is not deployed or copied, and the production database starts empty. If migrating saved credential rows, migrate the data separately and keep the original `APP_KEY` so encrypted passwords remain readable. Add a PostgreSQL connection string as `DB_URL` in Vercel's environment variables, and set:
+
+- `APP_KEY` to one persistent key generated with `php artisan key:generate --show`
+- `APP_URL` to the deployed HTTPS URL
+- `DB_URL` to the hosted PostgreSQL connection string
+- `UGILABS_API_KEY` if Refresh Rank should be enabled
+
+The container sets production mode, PostgreSQL, database-backed sessions/cache, stderr logging, and compiled Blade views under `/tmp`. Run `php artisan migrate --force` once against the hosted database before using the app. Do not put database credentials or `APP_KEY` in the repository.
