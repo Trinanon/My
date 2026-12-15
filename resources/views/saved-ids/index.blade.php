@@ -44,13 +44,6 @@
                 </p>
             </div>
             <div class="actions">
-                <button
-                    class="button secondary"
-                    type="button"
-                    data-password-toggle
-                    data-reveal-url="{{ route('saved-ids.reveal', $credential) }}"
-                    data-login-id="{{ $credential->login_id }}"
-                    aria-pressed="false">Show Password</button>
                 <a class="button secondary" href="{{ route('saved-ids.edit', $credential) }}">Edit</a>
                 <form method="post" action="{{ route('saved-ids.destroy', $credential) }}">
                     @csrf
