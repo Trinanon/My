@@ -44,6 +44,13 @@ class AccountFlowsTest extends TestCase
             ->assertSee('password_confirmation');
     }
 
+    public function test_auth_page_assets_use_https_behind_a_proxy(): void
+    {
+        $this->get('/login', ['X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertSee('href="https://localhost:8000/css/app.css"', false);
+    }
+
     public function test_dashboard_shows_account_overview(): void
     {
         $user = User::factory()->create();
